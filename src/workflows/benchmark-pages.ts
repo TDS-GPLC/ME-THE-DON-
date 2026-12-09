@@ -1,24 +1,13 @@
-/**
- * Benchmarks page load times across the local docs server.
- *
- * Hits every page via the article API and/or HTML routes, across
- * configurable languages and versions. Reports errors and slow pages.
- *
- * Assumes the server is already running on --port (default 4000).
- *
- * Usage:
- *   npx tsx src/workflows/benchmark-pages.ts [options]
- *
- * Options:
- *   --port <number>        Server port (default: 4000)
- *   --langs <codes>        Comma-separated language codes, or "all" (default: en)
- *   --versions <slugs>     Comma-separated version slugs, or "all" (default: free-pro-team@latest)
- *   --modes <modes>        Comma-separated: article-body, article-meta, html, or "all" (default: article-body)
- *   --sample <number>      Random sample size per lang/version (default: all pages)
- *   --slow <ms>            Threshold in ms to flag as slow (default: 500)
- *   --concurrency <n>      Max concurrent requests (default: 1)
- *   --json <path>          Write JSON results to file (for CI consumption)
- */
+// Benchmarks latency against an already-running local docs server.
+//
+// Usage:
+//   npx tsx src/workflows/benchmark-pages.ts [options]
+//
+// Defaults: port 4000, language en, version free-pro-team@latest, mode
+// article-body, slow threshold 500 ms, concurrency 1.
+// Modes: article-body, article-meta, html, or all.
+// Use --langs and --versions for comma-separated lists or all, --sample to limit
+// pages per language and version, and --json to write CI-readable results.
 
 import { parseArgs } from 'node:util'
 
@@ -55,13 +44,26 @@ interface Result {
   path: string
   status: number
   timeMs: number
+  errorBody?: string
 }
 
-async function timed(url: string): Promise<{ status: number; timeMs: number }> {
+function normalizeErrorBody(body: string): string {
+  return body
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 500)
+}
+
+async function timed(url: string): Promise<{ status: number; timeMs: number; errorBody?: string }> {
   const start = performance.now()
   const res = await fetch(url)
-  await res.text()
-  return { status: res.status, timeMs: Math.round(performance.now() - start) }
+  const body = await res.text()
+  const timeMs = Math.round(performance.now() - start)
+  if (res.status >= 400) {
+    return { status: res.status, timeMs, errorBody: normalizeErrorBody(body) }
+  }
+  return { status: res.status, timeMs }
 }
 
 async function getPageList(lang: string, version: string): Promise<string[]> {
@@ -103,7 +105,6 @@ function percentile(sorted: number[], p: number): number {
 }
 
 async function main() {
-  // Check server
   try {
     const res = await fetch(`${BASE}/api/pagelist/versions`)
     if (!res.ok) throw new Error()
@@ -112,7 +113,6 @@ async function main() {
     process.exit(1)
   }
 
-  // Resolve versions and languages
   let versions: string[]
   if (args.versions === 'all') {
     const res = await fetch(`${BASE}/api/pagelist/versions`)
@@ -151,10 +151,10 @@ async function main() {
         const label = `${mode} ${lang}/${version}`
         let done = 0
         const tasks = pages.map((p) => async (): Promise<Result> => {
-          const { status, timeMs } = await timed(buildUrl(mode, p))
+          const { status, timeMs, errorBody } = await timed(buildUrl(mode, p))
           done++
           if (done % 50 === 0) process.stdout.write(`  ${label}: ${done}/${pages.length}\r`)
-          return { mode, path: p, status, timeMs }
+          return { mode, path: p, status, timeMs, errorBody }
         })
 
         const results = await runPool(tasks, CONCURRENCY)
@@ -170,7 +170,6 @@ async function main() {
     }
   }
 
-  // Report problems
   const errors = all.filter((r) => r.status >= 400)
   const slow = all.filter((r) => r.timeMs >= SLOW_MS).sort((a, b) => b.timeMs - a.timeMs)
 
@@ -184,6 +183,7 @@ async function main() {
     console.log(`\n❌ Errors:`)
     for (const e of errors.slice(0, 20)) {
       console.log(`  ${e.status}  ${e.mode}  ${e.path}`)
+      if (e.errorBody) console.log(`      ↳ ${e.errorBody}`)
     }
     if (errors.length > 20) console.log(`  ... and ${errors.length - 20} more`)
   }
@@ -200,7 +200,6 @@ async function main() {
     console.log(`\n✅ All clear!`)
   }
 
-  // Write JSON for CI consumption
   if (args.json) {
     const fs = await import('fs')
     const allTimes = all.map((r) => r.timeMs).sort((a, b) => a - b)
@@ -212,7 +211,12 @@ async function main() {
           p50: allTimes.length ? percentile(allTimes, 50) : 0,
           p99: allTimes.length ? percentile(allTimes, 99) : 0,
           max: allTimes.length ? allTimes[allTimes.length - 1] : 0,
-          errors: errors.map((e) => ({ status: e.status, mode: e.mode, path: e.path })),
+          errors: errors.map((e) => ({
+            status: e.status,
+            mode: e.mode,
+            path: e.path,
+            errorBody: e.errorBody,
+          })),
           slow: slow.map((s) => ({ timeMs: s.timeMs, mode: s.mode, path: s.path })),
         },
         null,

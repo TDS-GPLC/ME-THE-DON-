@@ -2,7 +2,7 @@
 
 The `/content` directory is where all the site's (English) Markdown content lives!
 
-See the [markup reference guide](https://docs.github.com/en/contributing/syntax-and-versioning-for-github-docs/using-markdown-and-liquid-in-github-docs) for more information about supported Markdown features.
+See the [markup reference guide](https://docs.github.com/en/contributing/writing-for-github-docs/using-markdown-and-liquid-in-github-docs) for more information about supported Markdown features.
 
 See the [contributing docs](https://docs.github.com/en/contributing) for general information about working with the docs.
 
@@ -162,7 +162,7 @@ shortTitle: Contributing to projects
 
 - Purpose: Renders children into groups on the homepage. See [Homepage](#homepage) for more info.
 - Type: `Array`. Default is `false`.
-- Require on the homepage `index.md`.
+- Required on the homepage `index.md`.
 
 ### `featuredLinks`
 
@@ -200,9 +200,9 @@ featuredLinks:
 
 ### `changelog`
 
-- Purpose: Render a list of items pulled from [GitHub Changelog](https://github.blog/changelog/) on product landing pages (ex: `components/landing`). The one exception is Education, which pulls from https://github.blog/category/community/education.
+- Purpose: Render a list of items pulled from [GitHub Changelog](https://blog.github.com/changelog/) on product landing pages (ex: `components/landing`). The one exception is Education, which pulls from https://blog.github.com/category/community/education.
 - Type: `Object`, properties:
-  - `label` -- must be present and corresponds to the labels used in the [GitHub Changelog](https://github.blog/changelog/)
+  - `label` -- must be present and corresponds to the labels used in the [GitHub Changelog](https://blog.github.com/changelog/)
   - `prefix` -- optional string that starts each changelog title that should be omitted in the docs feed. For example, with the prefix `GitHub Actions: ` specified, changelog titles like `GitHub Actions: Some Title Here` will render as `Some Title Here` in the docs feed).
 - Optional.
 
@@ -276,7 +276,7 @@ journeyTracks:
   - id: ado_migration
     title: Run your migration
     guides:
-      - href: /migrations/ado/understand-migrations-from-azure-devops-to-github
+      - href: /migrations/using-github-enterprise-importer/ado/understand-migrations-from-azure-devops-to-github
 ```
 
 ### `contentType`
@@ -319,7 +319,7 @@ A content file can have **two** types of versioning:
 - Liquid statements in content (**optional**)
     - Conditionally render content depending on the current version being viewed. See [Versioning documentation](https://docs.github.com/en/contributing/writing-for-github-docs/versioning-documentation#versioning-with-liquid-conditional-operators) for more info. Note Liquid conditionals can also appear in `data` and `include` files.
 
-**Note**: As of early 2021, the `free-pro-team@latest` version is not included URLs. A helper function called `src/versions/lib/remove-fpt-from-path.ts` removes the version from URLs.
+**Note**: As of early 2021, the `free-pro-team@latest` version is not included in URLs. A helper function called `src/versions/lib/remove-fpt-from-path.ts` removes the version from URLs.
 
 ## Filenames
 
@@ -385,7 +385,7 @@ and when viewed on GitHub Enterprise Server docs, the version is included as wel
 
 ### Using AUTOTITLE for internal links
 
-If you create an internal link, you can use the AUTOTITLE keyword to generate an article's title in the rendered link. See the [markup reference](https://docs.github.com/en/contributing/syntax-and-versioning-for-github-docs/using-markdown-and-liquid-in-github-docs#internal-links-with-autotitle) for details.
+If you create an internal link, you can use the AUTOTITLE keyword to generate an article's title in the rendered link. See the [markup reference](https://docs.github.com/en/contributing/writing-for-github-docs/using-markdown-and-liquid-in-github-docs#internal-links-with-autotitle) for details.
 
 ### Linking to the current article in a different version of the docs
 

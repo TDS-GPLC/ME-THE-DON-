@@ -4,17 +4,9 @@
 
 {{ manualContent }}
 
-{% if connectionEdgeSummary %}
-## Connection and Edge types
-
-Connection types with only the standard pagination fields (`edges`, `nodes`, `pageInfo`, `totalCount`) and Edge types with only `cursor` and `node` are summarized here. Connection and Edge types with additional fields are documented individually below.
-
-{% for name in connectionEdgeSummary %}`{{ name }}`{% unless forloop.last %}, {% endunless %}{% endfor %}
-
-{% endif %}
 {% for item in items %}
 
-## {{ item.name }}
+## {{ item.name }} - {{ item.kindLabel }}
 
 {{ item.description }}
 
@@ -24,23 +16,23 @@ Connection types with only the standard pagination fields (`edges`, `nodes`, `pa
 > **Deprecation notice:** {{ item.deprecationReason }}
 {% endif %}
 
-{% if pageType == 'queries' %}
+{% if item.kind == 'queries' %}
 **Type:** {{ item.type }}
 
 {% if item.args.size > 0 %}
 
 ### Arguments for `{{ item.name }}`
 
-{% for arg in item.args %}* `{{ arg.name }}` ({{ arg.type }}): {{ arg.description }}
+{% for arg in item.args %}* `{{ arg.name }}` ({{ arg.type }}): {{ arg.description }}{% if arg.defaultValue != nil %} Default: `{{ arg.defaultValue }}`.{% endif %}
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'mutations' %}
+{% elsif item.kind == 'mutations' %}
 {% if item.inputFields.size > 0 %}
 
 ### Input fields for `{{ item.name }}`
 
-{% for field in item.inputFields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue %} Default: `{{ field.defaultValue }}`.{% endif %}
+{% for field in item.inputFields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue != nil %} Default: `{{ field.defaultValue }}`.{% endif %}
 {% endfor %}
 {% endif %}
 
@@ -48,11 +40,11 @@ Connection types with only the standard pagination fields (`edges`, `nodes`, `pa
 
 ### Return fields for `{{ item.name }}`
 
-{% for field in item.returnFields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}
+{% for field in item.returnFields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue != nil %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'objects' %}
+{% elsif item.kind == 'objects' %}
 {% if item.implements.size > 0 %}
 **Implements:** {% for impl in item.implements %}{{ impl.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}
 
@@ -62,33 +54,41 @@ Connection types with only the standard pagination fields (`edges`, `nodes`, `pa
 
 ### Fields for `{{ item.name }}`
 
-{% for field in item.fields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}{% if field.hasPaginationOnly %} _(Pagination: `after`, `before`, `first`, `last`)_{% elsif field.arguments.size > 0 %}
-{% for arg in field.arguments %}  * `{{ arg.name }}` ({{ arg.type.name }}): {{ arg.description }}{% if arg.defaultValue %} Default: `{{ arg.defaultValue }}`.{% endif %}
+{% for field in item.fields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue != nil %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}{% if field.hasPaginationOnly %} _(Pagination: `after`, `before`, `first`, `last`)_{% elsif field.arguments.size > 0 %}
+{% for arg in field.arguments %}  * `{{ arg.name }}` ({{ arg.type.name }}): {{ arg.description }}{% if arg.defaultValue != nil %} Default: `{{ arg.defaultValue }}`.{% endif %}
 {% endfor %}{% endif %}
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'interfaces' %}
+{% elsif item.kind == 'interfaces' %}
 {% if item.fields.size > 0 %}
 
 ### Fields for `{{ item.name }}`
 
-{% for field in item.fields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}{% if field.hasPaginationOnly %} _(Pagination: `after`, `before`, `first`, `last`)_{% elsif field.arguments.size > 0 %}
-{% for arg in field.arguments %}  * `{{ arg.name }}` ({{ arg.type.name }}): {{ arg.description }}{% if arg.defaultValue %} Default: `{{ arg.defaultValue }}`.{% endif %}
+{% for field in item.fields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue != nil %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}{% if field.hasPaginationOnly %} _(Pagination: `after`, `before`, `first`, `last`)_{% elsif field.arguments.size > 0 %}
+{% for arg in field.arguments %}  * `{{ arg.name }}` ({{ arg.type.name }}): {{ arg.description }}{% if arg.defaultValue != nil %} Default: `{{ arg.defaultValue }}`.{% endif %}
 {% endfor %}{% endif %}
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'enums' %}
+{% if item.implementedBy.size > 0 %}
+
+### Implemented by
+
+{% for impl in item.implementedBy %}* {{ impl.name }}
+{% endfor %}
+{% endif %}
+
+{% elsif item.kind == 'enums' %}
 {% if item.values.size > 0 %}
 
 ### Values for `{{ item.name }}`
 
-{% for value in item.values %}* `{{ value.name }}`: {{ value.description }}
+{% for value in item.values %}* `{{ value.name }}`: {{ value.description }}{% if value.isDeprecated %} **Deprecated:** {{ value.deprecationReason }}{% endif %}
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'unions' %}
+{% elsif item.kind == 'unions' %}
 {% if item.possibleTypes.size > 0 %}
 
 ### Possible types for `{{ item.name }}`
@@ -97,16 +97,16 @@ Connection types with only the standard pagination fields (`edges`, `nodes`, `pa
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'inputObjects' %}
+{% elsif item.kind == 'inputObjects' %}
 {% if item.inputFields.size > 0 %}
 
 ### Input fields for `{{ item.name }}`
 
-{% for field in item.inputFields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}
+{% for field in item.inputFields %}* `{{ field.name }}` ({{ field.type }}): {{ field.description }}{% if field.defaultValue != nil %} Default: `{{ field.defaultValue }}`.{% endif %}{% if field.isDeprecated %} **Deprecated:** {{ field.deprecationReason }}{% endif %}
 {% endfor %}
 {% endif %}
 
-{% elsif pageType == 'scalars' %}
+{% elsif item.kind == 'scalars' %}
 {%- comment -%}Scalars typically just have name and description{%- endcomment -%}
 
 {% endif %}

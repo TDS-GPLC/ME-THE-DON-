@@ -774,7 +774,8 @@
         "userToServerRest": false,
         "serverToServer": false,
         "fineGrainedPat": false,
-        "permissions": []
+        "permissions": [],
+        "allowPermissionlessAccess": true
       }
     },
     {
@@ -1553,7 +1554,7 @@
                   "permissions": {
                     "title": "App Permissions",
                     "type": "object",
-                    "description": "The permissions granted to the user access token.",
+                    "description": "The permissions granted to the fine-grained access token.",
                     "properties": {
                       "actions": {
                         "type": "string",
@@ -1832,6 +1833,7 @@
                         "type": "string",
                         "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                         "enum": [
+                          "read",
                           "write"
                         ]
                       },
@@ -1841,6 +1843,22 @@
                         "enum": [
                           "read",
                           "write"
+                        ]
+                      },
+                      "organization_copilot_requests": {
+                        "type": "string",
+                        "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                        "enum": [
+                          "read"
+                        ]
+                      },
+                      "organization_external_properties_for_repos": {
+                        "type": "string",
+                        "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                        "enum": [
+                          "read",
+                          "write",
+                          "admin"
                         ]
                       },
                       "organization_announcement_banners": {
@@ -2514,7 +2532,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -2793,6 +2811,7 @@
                       "type": "string",
                       "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                       "enum": [
+                        "read",
                         "write"
                       ]
                     },
@@ -2802,6 +2821,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -3247,7 +3282,7 @@
         {
           "type": "object",
           "name": "permissions",
-          "description": "<p>The permissions granted to the user access token.</p>",
+          "description": "<p>The permissions granted to the fine-grained access token.</p>",
           "childParamsGroups": [
             {
               "type": "string",
@@ -3561,6 +3596,7 @@
               "name": "organization_copilot_seat_management",
               "description": "<p>The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.</p>",
               "enum": [
+                "read",
                 "write"
               ]
             },
@@ -3571,6 +3607,24 @@
               "enum": [
                 "read",
                 "write"
+              ]
+            },
+            {
+              "type": "string",
+              "name": "organization_copilot_requests",
+              "description": "<p>The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.</p>",
+              "enum": [
+                "read"
+              ]
+            },
+            {
+              "type": "string",
+              "name": "organization_external_properties_for_repos",
+              "description": "<p>The level of permission to grant the access token for managing external custom properties for repositories in an organization.</p>",
+              "enum": [
+                "read",
+                "write",
+                "admin"
               ]
             },
             {
@@ -3746,7 +3800,7 @@
           ]
         }
       ],
-      "descriptionHTML": "<p>Creates an installation access token that enables a GitHub App to make authenticated API requests for the app's installation on an organization or individual account. Installation tokens expire one hour from the time you create them. Using an expired token produces a status code of <code>401 - Unauthorized</code>, and requires creating a new installation token. By default the installation token has access to all repositories that the installation can access.</p>\n<p>Optionally, you can use the <code>repositories</code> or <code>repository_ids</code> body parameters to specify individual repositories that the installation access token can access. If you don't use <code>repositories</code> or <code>repository_ids</code> to grant access to specific repositories, the installation access token will have access to all repositories that the installation was granted access to. The installation access token cannot be granted access to repositories that the installation was not granted access to. Up to 500 repositories can be listed in this manner.</p>\n<p>Optionally, use the <code>permissions</code> body parameter to specify the permissions that the installation access token should have. If <code>permissions</code> is not specified, the installation access token will have all of the permissions that were granted to the app. The installation access token cannot be granted permissions that the app was not granted.</p>\n<p>You must use a <a href=\"https://docs.github.com/apps/building-github-apps/authenticating-with-github-apps/#authenticating-as-a-github-app\">JWT</a> to access this endpoint.</p>",
+      "descriptionHTML": "<p>Creates an installation access token that enables a GitHub App to make authenticated API requests for the app's installation on an organization or individual account. Installation tokens expire one hour from the time you create them. Using an expired token produces a status code of <code>401 - Unauthorized</code>, and requires creating a new installation token. By default the installation token has access to all repositories that the installation can access.</p>\n<div class=\"ghd-alert ghd-alert-accent\" data-container=\"alert\"><p class=\"ghd-alert-title\"><svg version=\"1.1\" width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" class=\"octicon mr-2\" aria-hidden><path d=\"M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z\"></path></svg>Note</p>\n<p>\nStarting April 27, 2026, GitHub began a staged rollout of a stateless format (<code>ghs_APPID_JWT</code>) to all newly minted GitHub App installation tokens, making them more performant and improving the reliability of our API surface. If your application expects or relies on installation tokens being exactly 40 characters long, it may not handle this new token format correctly. You can now validate your apps and workflows using a temporary request header that lets you enable the token format on demand. For more information about the temporary header, see <a href=\"https://github.blog/changelog/2026-05-15-github-app-installation-tokens-per-request-override-header\">the GitHub blog</a>.</p>\n</div>\n<p>Optionally, you can use the <code>repositories</code> or <code>repository_ids</code> body parameters to specify individual repositories that the installation access token can access. If you don't use <code>repositories</code> or <code>repository_ids</code> to grant access to specific repositories, the installation access token will have access to all repositories that the installation was granted access to. The installation access token cannot be granted access to repositories that the installation was not granted access to. Up to 500 repositories can be listed in this manner.</p>\n<p>Optionally, use the <code>permissions</code> body parameter to specify the permissions that the installation access token should have. If <code>permissions</code> is not specified, the installation access token will have all of the permissions that were granted to the app. The installation access token cannot be granted permissions that the app was not granted.</p>\n<p>You must use a <a href=\"https://docs.github.com/apps/building-github-apps/authenticating-with-github-apps/#authenticating-as-a-github-app\">JWT</a> to access this endpoint.</p>",
       "codeExamples": [
         {
           "request": {
@@ -3918,7 +3972,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -4197,6 +4251,7 @@
                       "type": "string",
                       "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                       "enum": [
+                        "read",
                         "write"
                       ]
                     },
@@ -4206,6 +4261,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -4860,6 +4931,7 @@
                         "type": "boolean"
                       },
                       "temp_clone_token": {
+                        "description": "When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.",
                         "type": "string"
                       },
                       "allow_squash_merge": {
@@ -5237,7 +5309,7 @@
         {
           "type": "object",
           "name": "permissions",
-          "description": "<p>The permissions granted to the user access token.</p>",
+          "description": "<p>The permissions granted to the fine-grained access token.</p>",
           "childParamsGroups": [
             {
               "type": "string",
@@ -5551,6 +5623,7 @@
               "name": "organization_copilot_seat_management",
               "description": "<p>The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.</p>",
               "enum": [
+                "read",
                 "write"
               ]
             },
@@ -5561,6 +5634,24 @@
               "enum": [
                 "read",
                 "write"
+              ]
+            },
+            {
+              "type": "string",
+              "name": "organization_copilot_requests",
+              "description": "<p>The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.</p>",
+              "enum": [
+                "read"
+              ]
+            },
+            {
+              "type": "string",
+              "name": "organization_external_properties_for_repos",
+              "description": "<p>The level of permission to grant the access token for managing external custom properties for repositories in an organization.</p>",
+              "enum": [
+                "read",
+                "write",
+                "admin"
               ]
             },
             {
@@ -5768,12 +5859,12 @@
               "token_last_eight": "Ae178B4a",
               "hashed_token": "25f94a2a5c7fbaf499c665bc73d67c1c87e496da8985131633ee0a95819db2e8",
               "app": {
-                "url": "http://my-github-app.com",
+                "url": "https://example.com",
                 "name": "my github app",
                 "client_id": "Iv1.8a61f9b3a7aba766"
               },
               "note": "optional note",
-              "note_url": "http://optional/note/url",
+              "note_url": "https://example.com/optional/note/url",
               "updated_at": "2011-09-06T20:39:23Z",
               "created_at": "2011-09-06T17:26:27Z",
               "fingerprint": "jklmnop12345678",
@@ -6046,7 +6137,7 @@
                         "permissions": {
                           "title": "App Permissions",
                           "type": "object",
-                          "description": "The permissions granted to the user access token.",
+                          "description": "The permissions granted to the fine-grained access token.",
                           "properties": {
                             "actions": {
                               "type": "string",
@@ -6325,6 +6416,7 @@
                               "type": "string",
                               "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                               "enum": [
+                                "read",
                                 "write"
                               ]
                             },
@@ -6334,6 +6426,22 @@
                               "enum": [
                                 "read",
                                 "write"
+                              ]
+                            },
+                            "organization_copilot_requests": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                              "enum": [
+                                "read"
+                              ]
+                            },
+                            "organization_external_properties_for_repos": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                              "enum": [
+                                "read",
+                                "write",
+                                "admin"
                               ]
                             },
                             "organization_announcement_banners": {
@@ -7397,7 +7505,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -7676,6 +7784,7 @@
                       "type": "string",
                       "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                       "enum": [
+                        "read",
                         "write"
                       ]
                     },
@@ -7685,6 +7794,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -8368,7 +8493,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -8647,6 +8772,7 @@
                       "type": "string",
                       "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                       "enum": [
+                        "read",
                         "write"
                       ]
                     },
@@ -8656,6 +8782,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -9337,7 +9479,7 @@
                 "permissions": {
                   "title": "App Permissions",
                   "type": "object",
-                  "description": "The permissions granted to the user access token.",
+                  "description": "The permissions granted to the fine-grained access token.",
                   "properties": {
                     "actions": {
                       "type": "string",
@@ -9616,6 +9758,7 @@
                       "type": "string",
                       "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                       "enum": [
+                        "read",
                         "write"
                       ]
                     },
@@ -9625,6 +9768,22 @@
                       "enum": [
                         "read",
                         "write"
+                      ]
+                    },
+                    "organization_copilot_requests": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                      "enum": [
+                        "read"
+                      ]
+                    },
+                    "organization_external_properties_for_repos": {
+                      "type": "string",
+                      "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                      "enum": [
+                        "read",
+                        "write",
+                        "admin"
                       ]
                     },
                     "organization_announcement_banners": {
@@ -10141,7 +10300,11 @@
                   },
                   "forks": 1,
                   "open_issues": 1,
-                  "watchers": 1
+                  "watchers": 1,
+                  "custom_properties": {
+                    "environment": "production",
+                    "service": "web"
+                  }
                 }
               ]
             },
@@ -10649,6 +10812,7 @@
                             "type": "boolean"
                           },
                           "temp_clone_token": {
+                            "description": "When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.",
                             "type": "string"
                           },
                           "allow_squash_merge": {
@@ -10819,6 +10983,16 @@
                           "created_at",
                           "updated_at"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "custom_properties": {
+                            "type": "object",
+                            "description": "The custom properties that were defined for the repository. The keys are the custom property names, and the values are the corresponding custom property values. Present for org repos only.",
+                            "additionalProperties": true
+                          }
+                        }
                       }
                     ]
                   }
@@ -10847,6 +11021,10 @@
         {
           "httpStatusCode": "403",
           "description": "<p>Forbidden</p>"
+        },
+        {
+          "httpStatusCode": "422",
+          "description": "<p>Validation failed, or the endpoint has been spammed.</p>"
         }
       ],
       "previews": [],
@@ -11286,7 +11464,7 @@
                       "permissions": {
                         "title": "App Permissions",
                         "type": "object",
-                        "description": "The permissions granted to the user access token.",
+                        "description": "The permissions granted to the fine-grained access token.",
                         "properties": {
                           "actions": {
                             "type": "string",
@@ -11565,6 +11743,7 @@
                             "type": "string",
                             "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                             "enum": [
+                              "read",
                               "write"
                             ]
                           },
@@ -11574,6 +11753,22 @@
                             "enum": [
                               "read",
                               "write"
+                            ]
+                          },
+                          "organization_copilot_requests": {
+                            "type": "string",
+                            "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                            "enum": [
+                              "read"
+                            ]
+                          },
+                          "organization_external_properties_for_repos": {
+                            "type": "string",
+                            "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                            "enum": [
+                              "read",
+                              "write",
+                              "admin"
                             ]
                           },
                           "organization_announcement_banners": {
@@ -12632,6 +12827,7 @@
                             "type": "boolean"
                           },
                           "temp_clone_token": {
+                            "description": "When present and non-empty, a temporary credential for read-only Git access to this repository.\nIt expires five minutes after generation and cannot be used to push changes.\nTreat this value as sensitive and avoid recording it in logs.",
                             "type": "string"
                           },
                           "allow_squash_merge": {
@@ -12802,6 +12998,16 @@
                           "created_at",
                           "updated_at"
                         ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "custom_properties": {
+                            "type": "object",
+                            "description": "The custom properties that were defined for the repository. The keys are the custom property names, and the values are the corresponding custom property values. Present for org repos only.",
+                            "additionalProperties": true
+                          }
+                        }
                       }
                     ]
                   }
@@ -12869,7 +13075,7 @@
         }
       ],
       "bodyParameters": [],
-      "descriptionHTML": "<p>Add a single repository to an installation. The authenticated user must have admin access to the repository.</p>\n<p>This endpoint only works for PATs (classic) with the <code>repo</code> scope.</p>",
+      "descriptionHTML": "<p>Add a single repository to an installation. The authenticated user must have admin access to the repository.</p>",
       "codeExamples": [
         {
           "request": {
@@ -12906,10 +13112,14 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": false,
-        "serverToServer": false,
-        "fineGrainedPat": false,
-        "permissions": []
+        "userToServerRest": true,
+        "serverToServer": true,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"GitHub App installation repository access\" repository permissions": "write"
+          }
+        ]
       }
     },
     {
@@ -12940,7 +13150,7 @@
         }
       ],
       "bodyParameters": [],
-      "descriptionHTML": "<p>Remove a single repository from an installation. The authenticated user must have admin access to the repository. The installation must have the <code>repository_selection</code> of <code>selected</code>.</p>\n<p>This endpoint only works for PATs (classic) with the <code>repo</code> scope.</p>",
+      "descriptionHTML": "<p>Remove a single repository from an installation. The authenticated user must have admin access to the repository. The installation must have the <code>repository_selection</code> of <code>selected</code>.</p>\n<p>To use a PAT (classic) with this endpoint, the <code>repo</code> scope is required</p>",
       "codeExamples": [
         {
           "request": {
@@ -12981,10 +13191,14 @@
       ],
       "previews": [],
       "progAccess": {
-        "userToServerRest": false,
-        "serverToServer": false,
-        "fineGrainedPat": false,
-        "permissions": []
+        "userToServerRest": true,
+        "serverToServer": true,
+        "fineGrainedPat": true,
+        "permissions": [
+          {
+            "\"GitHub App installation repository access\" repository permissions": "write"
+          }
+        ]
       }
     }
   ],
@@ -15497,12 +15711,12 @@
               "token_last_eight": "Ae178B4a",
               "hashed_token": "25f94a2a5c7fbaf499c665bc73d67c1c87e496da8985131633ee0a95819db2e8",
               "app": {
-                "url": "http://my-github-app.com",
+                "url": "https://example.com",
                 "name": "my github app",
                 "client_id": "Iv1.8a61f9b3a7aba766"
               },
               "note": "optional note",
-              "note_url": "http://optional/note/url",
+              "note_url": "https://example.com/optional/note/url",
               "updated_at": "2011-09-06T20:39:23Z",
               "created_at": "2011-09-06T17:26:27Z",
               "fingerprint": "jklmnop12345678",
@@ -15743,7 +15957,7 @@
                         "permissions": {
                           "title": "App Permissions",
                           "type": "object",
-                          "description": "The permissions granted to the user access token.",
+                          "description": "The permissions granted to the fine-grained access token.",
                           "properties": {
                             "actions": {
                               "type": "string",
@@ -16022,6 +16236,7 @@
                               "type": "string",
                               "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                               "enum": [
+                                "read",
                                 "write"
                               ]
                             },
@@ -16031,6 +16246,22 @@
                               "enum": [
                                 "read",
                                 "write"
+                              ]
+                            },
+                            "organization_copilot_requests": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                              "enum": [
+                                "read"
+                              ]
+                            },
+                            "organization_external_properties_for_repos": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                              "enum": [
+                                "read",
+                                "write",
+                                "admin"
                               ]
                             },
                             "organization_announcement_banners": {
@@ -16440,12 +16671,12 @@
               "token_last_eight": "Ae178B4a",
               "hashed_token": "25f94a2a5c7fbaf499c665bc73d67c1c87e496da8985131633ee0a95819db2e8",
               "app": {
-                "url": "http://my-github-app.com",
+                "url": "https://example.com",
                 "name": "my github app",
                 "client_id": "Iv1.8a61f9b3a7aba766"
               },
               "note": "optional note",
-              "note_url": "http://optional/note/url",
+              "note_url": "https://example.com/optional/note/url",
               "updated_at": "2011-09-06T20:39:23Z",
               "created_at": "2011-09-06T17:26:27Z",
               "fingerprint": "jklmnop12345678",
@@ -16686,7 +16917,7 @@
                         "permissions": {
                           "title": "App Permissions",
                           "type": "object",
-                          "description": "The permissions granted to the user access token.",
+                          "description": "The permissions granted to the fine-grained access token.",
                           "properties": {
                             "actions": {
                               "type": "string",
@@ -16965,6 +17196,7 @@
                               "type": "string",
                               "description": "The level of permission to grant the access token for managing access to GitHub Copilot for members of an organization with a Copilot Business subscription. This property is in public preview and is subject to change.",
                               "enum": [
+                                "read",
                                 "write"
                               ]
                             },
@@ -16974,6 +17206,22 @@
                               "enum": [
                                 "read",
                                 "write"
+                              ]
+                            },
+                            "organization_copilot_requests": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token to make Copilot requests billed to the organization where the app is installed. This property is in public preview and is subject to change.",
+                              "enum": [
+                                "read"
+                              ]
+                            },
+                            "organization_external_properties_for_repos": {
+                              "type": "string",
+                              "description": "The level of permission to grant the access token for managing external custom properties for repositories in an organization.",
+                              "enum": [
+                                "read",
+                                "write",
+                                "admin"
                               ]
                             },
                             "organization_announcement_banners": {
